@@ -1,0 +1,75 @@
+<script>
+    let display = document.getElementById('display');
+    let history = document.getElementById('historyList');
+    let currentInput = '';
+    let lastResult = 0;
+
+    function appendToDisplay(value) {
+        if (display.textContent === '0' || display.textContent === 'Error') {
+            display.textContent = '';
+        }
+        display.textContent += value;
+        currentInput += value;
+    }
+
+    function clearDisplay() {
+        display.textContent = '0';
+        currentInput = '';
+    }
+
+    function calculate() {
+        try {
+            let result = eval(currentInput);
+            if (result === Infinity || isNaN(result)) {
+                display.textContent = 'Error';
+                addToHistory(currentInput + ' = Error');
+            } else {
+                display.textContent = result;
+                addToHistory(currentInput + ' = ' + result);
+                lastResult = result;
+                currentInput = result.toString();
+            }
+        } catch (e) {
+            display.textContent = 'Error';
+            addToHistory(currentInput + ' = Error');
+            currentInput = '';
+        }
+    }
+
+    function addToHistory(entry) {
+        let li = document.createElement('div');
+        li.textContent = entry;
+        li.className = 'mb-1';
+        history.appendChild(li);
+        while (history.children.length > 10) {
+            history.removeChild(history.firstChild);
+        }
+    }
+
+    function backspace() {
+        if (display.textContent.length > 1) {
+            display.textContent = display.textContent.slice(0, -1);
+            currentInput = currentInput.slice(0, -1);
+        } else {
+            display.textContent = '0';
+            currentInput = '';
+        }
+    }
+
+    document.addEventListener('keydown', (event) => {
+        const key = event.key;
+        if (key >= '0' && key <= '9' || key === '+' || key === '-' || key === '*' || key === '/' || key === '.') {
+            event.preventDefault();
+            appendToDisplay(key);
+        } else if (key === 'Enter' || key === '=') {
+            event.preventDefault();
+            calculate();
+        } else if (key === 'Backspace') {
+            event.preventDefault();
+            backspace();
+        } else if (key === 'Escape') {
+            event.preventDefault();
+            clearDisplay();
+        }
+    });
+</script>
